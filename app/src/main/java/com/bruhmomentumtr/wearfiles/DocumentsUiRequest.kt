@@ -19,7 +19,8 @@ data class DocumentsUiRequest(
     val mimeTypes: List<String> = emptyList(),
     val allowMultiple: Boolean = false,
     val suggestedTitle: String = "untitled",
-    val initialUri: Uri? = null
+    val initialUri: Uri? = null,
+    val openDownloadsInitially: Boolean = false
 ) {
     val isPickerMode: Boolean
         get() = mode != DocumentsUiMode.BROWSE
@@ -28,6 +29,10 @@ data class DocumentsUiRequest(
         get() = mimeTypes.isNotEmpty() && mimeTypes.none { it == "*/*" || it == "*" }
 
     companion object {
+        private const val ACTION_OPEN_EXTERNAL_DIRECTORY =
+            "android.os.storage.action.OPEN_EXTERNAL_DIRECTORY"
+        private const val EXTRA_MULTI_PICK = "multi-pick"
+
         fun fromIntent(intent: Intent?): DocumentsUiRequest {
             if (intent == null) return DocumentsUiRequest()
 
@@ -35,7 +40,8 @@ data class DocumentsUiRequest(
                 Intent.ACTION_OPEN_DOCUMENT -> DocumentsUiMode.OPEN_DOCUMENT
                 Intent.ACTION_GET_CONTENT -> DocumentsUiMode.GET_CONTENT
                 Intent.ACTION_CREATE_DOCUMENT -> DocumentsUiMode.CREATE_DOCUMENT
-                Intent.ACTION_OPEN_DOCUMENT_TREE -> DocumentsUiMode.OPEN_DOCUMENT_TREE
+                Intent.ACTION_OPEN_DOCUMENT_TREE,
+                ACTION_OPEN_EXTERNAL_DIRECTORY -> DocumentsUiMode.OPEN_DOCUMENT_TREE
                 else -> DocumentsUiMode.BROWSE
             }
 
@@ -51,7 +57,8 @@ data class DocumentsUiRequest(
             }
 
             val allowMultiple = (mode == DocumentsUiMode.OPEN_DOCUMENT || mode == DocumentsUiMode.GET_CONTENT) &&
-                intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false)
+                (intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false) ||
+                    intent.getBooleanExtra(EXTRA_MULTI_PICK, false))
 
             val rawTitle = intent.getStringExtra(Intent.EXTRA_TITLE)?.takeIf { it.isNotBlank() } ?: "untitled"
             val suggestedTitle = if (mode == DocumentsUiMode.CREATE_DOCUMENT) {
@@ -72,7 +79,8 @@ data class DocumentsUiRequest(
                 mimeTypes = mimeTypes,
                 allowMultiple = allowMultiple,
                 suggestedTitle = suggestedTitle,
-                initialUri = initialUri
+                initialUri = initialUri,
+                openDownloadsInitially = intent.action == "android.intent.action.VIEW_DOWNLOADS"
             )
         }
     }

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -73,6 +74,7 @@ fun BrowserScreen(
     onConfirmMultiSelection: () -> Unit,
     onPasteHere: () -> Unit,
     onClearClipboard: () -> Unit,
+    onBatchShare: () -> Unit,
     onBatchCopy: () -> Unit,
     onBatchMove: () -> Unit,
     onBatchDelete: () -> Unit,
@@ -293,9 +295,18 @@ fun BrowserScreen(
         if (mode == DocumentsUiMode.BROWSE && state.selectedPaths.isNotEmpty()) {
             item(key = "batch_bar") {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    CompactButton(
+                        onClick = onBatchShare,
+                        colors = ButtonDefaults.primaryButtonColors(
+                            backgroundColor = WearFileColors.Secondary,
+                            contentColor = WearFileColors.OnPrimary
+                        )
+                    ) {
+                        Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.action_share), modifier = Modifier.size(16.dp))
+                    }
                     CompactButton(
                         onClick = onBatchCopy,
                         colors = ButtonDefaults.primaryButtonColors()

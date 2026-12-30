@@ -33,6 +33,7 @@ import com.bruhmomentumtr.wearfiles.ui.screens.FileActionsScreen
 import com.bruhmomentumtr.wearfiles.ui.screens.ImagePreviewScreen
 import com.bruhmomentumtr.wearfiles.ui.screens.PermissionHelpScreen
 import com.bruhmomentumtr.wearfiles.ui.screens.RootsScreen
+import com.bruhmomentumtr.wearfiles.ui.screens.SafDiagnosticsScreen
 import com.bruhmomentumtr.wearfiles.ui.screens.SortOptionsScreen
 import com.bruhmomentumtr.wearfiles.ui.screens.TextInputScreen
 import com.bruhmomentumtr.wearfiles.ui.screens.TextPreviewScreen
@@ -49,7 +50,11 @@ fun WearFileExplorerApp(
     onPickDocumentTree: (File) -> Unit,
     onCreateDocument: (File) -> Unit,
     onOpenExternalFile: (File) -> Unit,
+    onShareFiles: (List<File>) -> Unit,
     onRequestStoragePermission: () -> Unit,
+    onRefreshDiagnostics: () -> Unit,
+    onSelfTestOpenDocument: () -> Unit,
+    onSelfTestOpenTree: () -> Unit,
     onLaunchRemoteInput: (prompt: String, onResult: (String) -> Unit) -> Unit,
     onCancelPicker: () -> Unit
 ) {
@@ -60,6 +65,7 @@ fun WearFileExplorerApp(
     val actionsListState = rememberScalingLazyListState()
     val previewListState = rememberScalingLazyListState()
     val permissionListState = rememberScalingLazyListState()
+    val diagnosticsListState = rememberScalingLazyListState()
     val sortListState = rememberScalingLazyListState()
     val textInputListState = rememberScalingLazyListState()
     val deleteListState = rememberScalingLazyListState()
@@ -68,6 +74,13 @@ fun WearFileExplorerApp(
     LaunchedEffect(state.currentDirectory?.absolutePath) {
         if (state.screen is WearScreen.Browser) {
             runCatching { browserListState.scrollToItem(0) }
+        }
+    }
+
+    // Refresh SAF diagnostics whenever user enters the diagnostics screen
+    LaunchedEffect(state.screen) {
+        if (state.screen is WearScreen.SafDiagnostics) {
+            onRefreshDiagnostics()
         }
     }
 
@@ -85,6 +98,7 @@ fun WearFileExplorerApp(
         is WearScreen.FileActions -> actionsListState
         is WearScreen.TextPreview -> previewListState
         is WearScreen.PermissionHelp -> permissionListState
+        is WearScreen.SafDiagnostics -> diagnosticsListState
         is WearScreen.SortOptions -> sortListState
         is WearScreen.TextInput -> textInputListState
         is WearScreen.ConfirmDelete -> deleteListState
@@ -118,6 +132,7 @@ fun WearFileExplorerApp(
                         listState = rootsListState,
                         onSelectRoot = viewModel::openRoot,
                         onOpenPermissionHelp = viewModel::openPermissionHelp,
+                        onOpenSafDiagnostics = viewModel::openSafDiagnostics,
                         onCancelPicker = onCancelPicker
                     )
                 }
@@ -171,6 +186,12 @@ fun WearFileExplorerApp(
                         },
                         onPasteHere = viewModel::pasteClipboardHere,
                         onClearClipboard = viewModel::clearClipboard,
+                        onBatchShare = {
+                            val files = viewModel.getSelectedFiles().filter { it.isFile }
+                            if (files.isNotEmpty()) {
+                                onShareFiles(files)
+                            }
+                        },
                         onBatchCopy = {
                             viewModel.setClipboard(ClipboardMode.COPY, viewModel.getSelectedFiles())
                         },
@@ -191,6 +212,7 @@ fun WearFileExplorerApp(
                         isSelected = item.path in state.selectedPaths,
                         listState = actionsListState,
                         onOpenExternal = { onOpenExternalFile(item.file) },
+                        onShare = { onShareFiles(listOf(item.file)) },
                         onViewText = { viewModel.openTextPreview(item) },
                         onViewImage = { viewModel.openImagePreview(item) },
                         onCopy = { viewModel.setClipboard(ClipboardMode.COPY, listOf(item.file)) },
@@ -229,6 +251,17 @@ fun WearFileExplorerApp(
                         packageNameForAdb = packageNameForAdb,
                         listState = permissionListState,
                         onOpenSettings = onRequestStoragePermission
+                    )
+                }
+
+                is WearScreen.SafDiagnostics -> {
+                    SafDiagnosticsScreen(
+                        diagnostics = state.safDiagnostics,
+                        lastSelfTestResult = state.lastSelfTestResult,
+                        listState = diagnosticsListState,
+                        onRefresh = onRefreshDiagnostics,
+                        onSelfTestOpenDocument = onSelfTestOpenDocument,
+                        onSelfTestOpenTree = onSelfTestOpenTree
                     )
                 }
 

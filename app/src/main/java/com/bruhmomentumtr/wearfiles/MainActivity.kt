@@ -23,7 +23,7 @@ import com.bruhmomentumtr.wearfiles.ui.WearFileExplorerApp
 import com.bruhmomentumtr.wearfiles.ui.theme.WearFilesTheme
 import java.io.File
 
-class MainActivity : ComponentActivity() {
+open class MainActivity : ComponentActivity() {
 
     private val viewModel: FileExplorerViewModel by viewModels()
 
@@ -48,6 +48,22 @@ class MainActivity : ComponentActivity() {
         pendingRemoteInputCallback = null
     }
 
+    private val safSelfTestLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val summary = when {
+            result.resultCode == Activity.RESULT_CANCELED -> "Canceled (RESULT_CANCELED)"
+            result.resultCode != Activity.RESULT_OK || result.data == null ->
+                "Code=${result.resultCode}, data=null"
+            result.data?.clipData != null ->
+                "OK: ${result.data?.clipData?.itemCount} URIs"
+            result.data?.data != null ->
+                "OK: ${result.data?.data}"
+            else -> "OK (empty)"
+        }
+        viewModel.setSelfTestResult(summary)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -70,7 +86,11 @@ class MainActivity : ComponentActivity() {
                     onPickDocumentTree = ::returnDocumentTree,
                     onCreateDocument = ::returnCreatedDocument,
                     onOpenExternalFile = ::openFileWithExternalApp,
+                    onShareFiles = ::shareFilesExternally,
                     onRequestStoragePermission = ::launchStoragePermissionFlow,
+                    onRefreshDiagnostics = { viewModel.refreshSafDiagnostics(this) },
+                    onSelfTestOpenDocument = ::launchSelfTestOpenDocument,
+                    onSelfTestOpenTree = ::launchSelfTestOpenTree,
                     onLaunchRemoteInput = ::launchWatchKeyboardInput,
                     onCancelPicker = ::cancelAndFinish
                 )
@@ -89,19 +109,24 @@ class MainActivity : ComponentActivity() {
         viewModel.refreshPermissionsAndRoots(this)
     }
 
+    private fun grantExplicitUriPermission(uri: Uri, flags: Int) {
+        val callerPkg = callingPackage ?: return
+        runCatching { grantUriPermission(callerPkg, uri, flags) }
+    }
+
     private fun returnSingleDocument(file: File) {
         val uri = WearDocumentsProvider.buildDocumentUri(this, file)
         if (uri == null) {
             Toast.makeText(this, "Cannot share URI for ${file.name}", Toast.LENGTH_SHORT).show()
             return
         }
+        val grantFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
+            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+        grantExplicitUriPermission(uri, grantFlags)
         val resultIntent = Intent().apply {
             data = uri
-            addFlags(
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
-                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-            )
+            addFlags(grantFlags)
         }
         setResult(Activity.RESULT_OK, resultIntent)
         finish()
@@ -116,17 +141,19 @@ class MainActivity : ComponentActivity() {
             return
         }
 
+        val grantFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
+            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+
         val clipData = ClipData.newRawUri("selected_documents", uris.first())
+        grantExplicitUriPermission(uris.first(), grantFlags)
         for (i in 1 until uris.size) {
             clipData.addItem(ClipData.Item(uris[i]))
+            grantExplicitUriPermission(uris[i], grantFlags)
         }
         val resultIntent = Intent().apply {
             this.clipData = clipData
-            addFlags(
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
-                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-            )
+            addFlags(grantFlags)
         }
         setResult(Activity.RESULT_OK, resultIntent)
         finish()
@@ -138,14 +165,14 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, "Cannot share folder URI", Toast.LENGTH_SHORT).show()
             return
         }
+        val grantFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
+            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+            Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
+        grantExplicitUriPermission(treeUri, grantFlags)
         val resultIntent = Intent().apply {
             data = treeUri
-            addFlags(
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
-                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
-                    Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
-            )
+            addFlags(grantFlags)
         }
         setResult(Activity.RESULT_OK, resultIntent)
         finish()
@@ -166,6 +193,61 @@ class MainActivity : ComponentActivity() {
         if (!started) {
             Toast.makeText(this, R.string.no_app_to_open, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun shareFilesExternally(files: List<File>) {
+        val regularFiles = files.filter { it.isFile }
+        val uris = regularFiles.mapNotNull { WearDocumentsProvider.buildDocumentUri(this, it) }
+        if (uris.isEmpty()) return
+
+        val shareIntent = if (uris.size == 1) {
+            val mime = MimeTypeMatcher.mimeTypeForFileName(regularFiles.first().name, isDirectory = false)
+            Intent(Intent.ACTION_SEND).apply {
+                type = mime
+                putExtra(Intent.EXTRA_STREAM, uris.first())
+                clipData = ClipData.newRawUri(regularFiles.first().name, uris.first())
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        } else {
+            val clip = ClipData.newRawUri("shared_files", uris.first()).apply {
+                for (i in 1 until uris.size) {
+                    addItem(ClipData.Item(uris[i]))
+                }
+            }
+            Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                type = "*/*"
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+                clipData = clip
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }
+
+        val chooser = Intent.createChooser(shareIntent, getString(R.string.action_share))
+        val started = runCatching { startActivity(chooser) }.isSuccess
+        if (!started) {
+            Toast.makeText(this, R.string.no_app_to_share, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun launchSelfTestOpenDocument() {
+        val testIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            putExtra("multi-pick", true)
+            type = "*/*"
+        }
+        runCatching { safSelfTestLauncher.launch(testIntent) }
+            .onFailure { err ->
+                viewModel.setSelfTestResult("Error: ${err.javaClass.simpleName}: ${err.message}")
+            }
+    }
+
+    private fun launchSelfTestOpenTree() {
+        val testIntent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        runCatching { safSelfTestLauncher.launch(testIntent) }
+            .onFailure { err ->
+                viewModel.setSelfTestResult("Error: ${err.javaClass.simpleName}: ${err.message}")
+            }
     }
 
     private fun launchStoragePermissionFlow() {

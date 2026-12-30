@@ -70,6 +70,14 @@
     <string name="preview_truncated">İlk 64 KB gösteriliyor</string>
     <string name="preview_binary_warning">İkili veya okunamayan dosya</string>
     <string name="no_app_to_open">Bu dosyayı açacak saat uygulaması yok</string>
+    <string name="no_app_to_share">Paylaşımı alacak saat uygulaması yok</string>
+    <string name="action_share">Paylaş</string>
+    <string name="saf_diagnostics_title">SAF Tanılama</string>
+    <string name="saf_test_open_doc">Dosya Seçiciyi Test Et</string>
+    <string name="saf_test_open_tree">Klasör Seçiciyi Test Et</string>
+    <string name="saf_no_handler">Uygulama bulunamadı</string>
+    <string name="saf_blocker_hint">Sistem paketi SAF intentlerini yakalıyor. ADB ile devre dışı bırakın:</string>
+    <string name="saf_refresh">Yenile</string>
     <string name="items_count">%1$d öğe</string>
     <string name="back_to_parent">.. (Üst Klasör)</string>
     <string name="cancel_picker">İptal</string>

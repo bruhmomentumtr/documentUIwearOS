@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.DriveFileRenameOutline
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +42,7 @@ fun FileActionsScreen(
     isSelected: Boolean,
     listState: ScalingLazyListState,
     onOpenExternal: () -> Unit,
+    onShare: () -> Unit,
     onViewText: () -> Unit,
     onViewImage: () -> Unit,
     onCopy: () -> Unit,
@@ -114,6 +116,23 @@ fun FileActionsScreen(
         }
 
         if (!item.isDirectory) {
+            item(key = "share") {
+                Chip(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onShare,
+                    colors = ChipDefaults.secondaryChipColors(backgroundColor = WearFileColors.SurfaceElevated),
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Share,
+                            contentDescription = null,
+                            tint = WearFileColors.Secondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    },
+                    label = { Text(stringResource(R.string.action_share)) }
+                )
+            }
+
             item(key = "open_external") {
                 Chip(
                     modifier = Modifier.fillMaxWidth(),

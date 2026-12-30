@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
@@ -46,6 +47,7 @@ fun RootsScreen(
     listState: ScalingLazyListState,
     onSelectRoot: (StorageRoot) -> Unit,
     onOpenPermissionHelp: () -> Unit,
+    onOpenSafDiagnostics: () -> Unit,
     onCancelPicker: () -> Unit
 ) {
     val storageRoots = roots.filter { !it.isQuickFolder }
@@ -250,6 +252,32 @@ fun RootsScreen(
                     },
                     label = {
                         Text(text = stringResource(R.string.cancel_picker))
+                    }
+                )
+            }
+        } else {
+            item(key = "saf_diagnostics") {
+                Spacer(modifier = Modifier.height(4.dp))
+                Chip(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onOpenSafDiagnostics,
+                    colors = ChipDefaults.secondaryChipColors(
+                        backgroundColor = WearFileColors.SurfaceElevated
+                    ),
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Build,
+                            contentDescription = null,
+                            tint = WearFileColors.CodeCyan,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = stringResource(R.string.saf_diagnostics_title),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 )
             }

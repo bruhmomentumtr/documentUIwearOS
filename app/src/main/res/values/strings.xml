@@ -70,6 +70,14 @@
     <string name="preview_truncated">Showing first 64 KB</string>
     <string name="preview_binary_warning">Binary or unreadable file</string>
     <string name="no_app_to_open">No watch app can open this file</string>
+    <string name="no_app_to_share">No watch app can receive this share</string>
+    <string name="action_share">Share</string>
+    <string name="saf_diagnostics_title">SAF Diagnostics</string>
+    <string name="saf_test_open_doc">Test File Picker</string>
+    <string name="saf_test_open_tree">Test Folder Picker</string>
+    <string name="saf_no_handler">No handler found</string>
+    <string name="saf_blocker_hint">A system package intercepts SAF intents. Disable via ADB:</string>
+    <string name="saf_refresh">Refresh</string>
     <string name="items_count">%1$d items</string>
     <string name="back_to_parent">.. (Parent)</string>
     <string name="cancel_picker">Cancel</string>

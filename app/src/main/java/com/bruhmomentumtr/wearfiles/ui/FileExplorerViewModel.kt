@@ -38,6 +38,7 @@ sealed interface WearScreen {
     data class TextPreview(val item: FileItem) : WearScreen
     data class ImagePreview(val item: FileItem) : WearScreen
     data object PermissionHelp : WearScreen
+    data object SafDiagnostics : WearScreen
     data object SortOptions : WearScreen
     data class TextInput(
         val purpose: TextInputPurpose,
@@ -67,7 +68,9 @@ data class FileExplorerUiState(
     val errorMessage: String? = null,
     val statusBanner: String? = null,
     val textPreview: TextPreviewResult? = null,
-    val isPreviewLoading: Boolean = false
+    val isPreviewLoading: Boolean = false,
+    val safDiagnostics: List<com.bruhmomentumtr.wearfiles.SafIntentDiagnostic> = emptyList(),
+    val lastSelfTestResult: String? = null
 )
 
 class FileExplorerViewModel(
@@ -87,6 +90,11 @@ class FileExplorerViewModel(
         val initialFile = WearDocumentsProvider.resolveFileFromUri(appContext, request.initialUri)
             ?.let { if (it.isDirectory) it else it.parentFile }
             ?.takeIf { it.exists() && it.isDirectory }
+            ?: if (request.openDownloadsInitially) {
+                roots.firstOrNull { it.type == StorageRootType.DOWNLOADS }?.directory
+            } else {
+                null
+            }
 
         val shouldStartInDir = !initialized && initialFile != null
         initialized = true
@@ -214,7 +222,8 @@ class FileExplorerViewModel(
                 true
             }
 
-            is WearScreen.PermissionHelp -> {
+            is WearScreen.PermissionHelp,
+            is WearScreen.SafDiagnostics -> {
                 _uiState.update {
                     it.copy(
                         screen = if (state.currentDirectory != null) WearScreen.Browser else WearScreen.Roots
@@ -295,6 +304,19 @@ class FileExplorerViewModel(
 
     fun openPermissionHelp() {
         _uiState.update { it.copy(screen = WearScreen.PermissionHelp) }
+    }
+
+    fun openSafDiagnostics() {
+        _uiState.update { it.copy(screen = WearScreen.SafDiagnostics) }
+    }
+
+    fun refreshSafDiagnostics(context: Context) {
+        val results = com.bruhmomentumtr.wearfiles.SafDiagnostics.inspectAll(context.applicationContext)
+        _uiState.update { it.copy(safDiagnostics = results) }
+    }
+
+    fun setSelfTestResult(summary: String) {
+        _uiState.update { it.copy(lastSelfTestResult = summary) }
     }
 
     fun openSortOptions() {
