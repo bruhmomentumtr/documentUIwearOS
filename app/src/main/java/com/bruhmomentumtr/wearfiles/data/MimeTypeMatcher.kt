@@ -145,7 +145,13 @@ object MimeTypeMatcher {
     fun preferredExtensionForMime(mimeType: String?): String? {
         val normalized = mimeType?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT)
             ?: return null
-        if (normalized.isEmpty() || normalized == "*/*" || normalized.endsWith("/*")) return null
+        if (normalized.isEmpty() ||
+            normalized == "*/*" ||
+            normalized == MIME_TYPE_OCTET_STREAM ||
+            normalized.endsWith("/*")
+        ) {
+            return null
+        }
         return mimeToPreferredExtension[normalized]
             ?: extensionToMime.entries.firstOrNull { it.value == normalized }?.key
     }

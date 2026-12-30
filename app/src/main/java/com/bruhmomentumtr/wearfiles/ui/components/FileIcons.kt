@@ -13,8 +13,8 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderSpecial
 import androidx.compose.material.icons.rounded.FolderZip
+import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
 import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.InsertDriveFile
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -79,7 +79,7 @@ fun fileIconSpec(item: FileItem): FileIconSpec {
             }
         }
 
-        else -> FileIconSpec(Icons.Rounded.InsertDriveFile, WearFileColors.GenericBlue)
+        else -> FileIconSpec(Icons.AutoMirrored.Rounded.InsertDriveFile, WearFileColors.GenericBlue)
     }
 }
 
