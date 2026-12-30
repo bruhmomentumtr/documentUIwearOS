@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wear Dosyalar</string>
+    <string name="roots_title">Wear Dosyalar</string>
+    <string name="quick_folders">Hızlı Klasörler</string>
+    <string name="storage_roots">Depolama</string>
+    <string name="storage_internal">Dahili Depolama</string>
+    <string name="storage_app_files">Uygulama Depolaması</string>
+    <string name="folder_downloads">İndirilenler</string>
+    <string name="folder_documents">Belgeler</string>
+    <string name="folder_pictures">Resimler</string>
+    <string name="folder_music">Müzik</string>
+    <string name="folder_dcim">DCIM</string>
+
+    <string name="permission_needed_title">Tüm Dosyalara Erişim</string>
+    <string name="permission_needed_subtitle">Tam erişim için izin verin</string>
+    <string name="permission_help_title">Depolama İzni</string>
+    <string name="permission_open_settings">Ayarları Aç</string>
+    <string name="permission_adb_hint">Wear OS ayarlarında seçenek gizliyse ADB ile açabilirsiniz:</string>
+    <string name="permission_granted">Tam depolama erişimi aktif</string>
+
+    <string name="mode_open_document">Dosya Seç</string>
+    <string name="mode_open_multiple">Dosyaları Seç</string>
+    <string name="mode_open_tree">Klasör Seç</string>
+    <string name="mode_create_document">Farklı Kaydet</string>
+    <string name="use_this_folder">Bu Klasörü Kullan</string>
+    <string name="save_here">Buraya Kaydet</string>
+    <string name="confirm_selection">Seç (%1$d)</string>
+    <string name="change_filename">Adı Düzenle</string>
+
+    <string name="action_new_folder">Yeni Klasör</string>
+    <string name="action_search">Ara</string>
+    <string name="action_sort">Sırala &amp; Seçenekler</string>
+    <string name="action_paste_copy">Kopyala Yapıştır (%1$d)</string>
+    <string name="action_paste_move">Buraya Taşı (%1$d)</string>
+    <string name="action_clear_clipboard">İptal</string>
+    <string name="action_open">Aç</string>
+    <string name="action_view_text">Metin Olarak Gör</string>
+    <string name="action_view_image">Resmi Gör</string>
+    <string name="action_copy">Kopyala</string>
+    <string name="action_move">Taşı</string>
+    <string name="action_rename">Yeniden Adlandır</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_select">Seç</string>
+    <string name="action_deselect">Seçimi Kaldır</string>
+    <string name="action_info">Ayrıntılar</string>
+
+    <string name="sort_name_asc">Ad (A-Z)</string>
+    <string name="sort_name_desc">Ad (Z-A)</string>
+    <string name="sort_date_desc">En Yeni</string>
+    <string name="sort_size_desc">En Büyük</string>
+    <string name="show_hidden_files">Gizli Dosyaları Göster</string>
+    <string name="filter_all_files">Tüm Türleri Göster</string>
+
+    <string name="empty_folder">Klasör Boş</string>
+    <string name="cannot_read_folder">Klasöre erişilemiyor</string>
+    <string name="confirm_delete_title">Silinsin mi?</string>
+    <string name="confirm_delete_body">%1$s silinsin mi?</string>
+    <string name="confirm_yes">Sil</string>
+    <string name="confirm_no">Vazgeç</string>
+
+    <string name="input_new_folder_prompt">Klasör adı</string>
+    <string name="input_rename_prompt">Yeni ad</string>
+    <string name="input_filename_prompt">Dosya adı</string>
+    <string name="input_search_prompt">Dosya ara</string>
+    <string name="input_keyboard">Saat Klavyesi</string>
+    <string name="input_save">Tamam</string>
+    <string name="input_cancel">İptal</string>
+
+    <string name="preview_truncated">İlk 64 KB gösteriliyor</string>
+    <string name="preview_binary_warning">İkili veya okunamayan dosya</string>
+    <string name="no_app_to_open">Bu dosyayı açacak saat uygulaması yok</string>
+    <string name="items_count">%1$d öğe</string>
+    <string name="back_to_parent">.. (Üst Klasör)</string>
+    <string name="cancel_picker">İptal</string>
+</resources>

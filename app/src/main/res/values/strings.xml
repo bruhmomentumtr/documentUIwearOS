@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wear Files</string>
+    <string name="roots_title">Wear Files</string>
+    <string name="quick_folders">Quick Folders</string>
+    <string name="storage_roots">Storage</string>
+    <string name="storage_internal">Internal Storage</string>
+    <string name="storage_app_files">App Storage</string>
+    <string name="folder_downloads">Downloads</string>
+    <string name="folder_documents">Documents</string>
+    <string name="folder_pictures">Pictures</string>
+    <string name="folder_music">Music</string>
+    <string name="folder_dcim">DCIM</string>
+
+    <string name="permission_needed_title">All Files Access</string>
+    <string name="permission_needed_subtitle">Grant to browse full storage</string>
+    <string name="permission_help_title">Storage Access</string>
+    <string name="permission_open_settings">Open Settings</string>
+    <string name="permission_adb_hint">If Wear OS Settings hides All Files Access, enable via ADB:</string>
+    <string name="permission_granted">Full storage access granted</string>
+
+    <string name="mode_open_document">Select File</string>
+    <string name="mode_open_multiple">Select Files</string>
+    <string name="mode_open_tree">Select Folder</string>
+    <string name="mode_create_document">Save As</string>
+    <string name="use_this_folder">Use This Folder</string>
+    <string name="save_here">Save Here</string>
+    <string name="confirm_selection">Select (%1$d)</string>
+    <string name="change_filename">Edit Name</string>
+
+    <string name="action_new_folder">New Folder</string>
+    <string name="action_search">Search</string>
+    <string name="action_sort">Sort &amp; Options</string>
+    <string name="action_paste_copy">Paste Copy (%1$d)</string>
+    <string name="action_paste_move">Move Here (%1$d)</string>
+    <string name="action_clear_clipboard">Cancel</string>
+    <string name="action_open">Open</string>
+    <string name="action_view_text">View Text</string>
+    <string name="action_view_image">View Image</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_move">Move</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_select">Select</string>
+    <string name="action_deselect">Deselect</string>
+    <string name="action_info">Details</string>
+
+    <string name="sort_name_asc">Name (A-Z)</string>
+    <string name="sort_name_desc">Name (Z-A)</string>
+    <string name="sort_date_desc">Newest First</string>
+    <string name="sort_size_desc">Largest First</string>
+    <string name="show_hidden_files">Show Hidden Files</string>
+    <string name="filter_all_files">Show All Types</string>
+
+    <string name="empty_folder">Empty Folder</string>
+    <string name="cannot_read_folder">Cannot access folder</string>
+    <string name="confirm_delete_title">Delete?</string>
+    <string name="confirm_delete_body">Remove %1$s?</string>
+    <string name="confirm_yes">Delete</string>
+    <string name="confirm_no">Cancel</string>
+
+    <string name="input_new_folder_prompt">Folder name</string>
+    <string name="input_rename_prompt">New name</string>
+    <string name="input_filename_prompt">File name</string>
+    <string name="input_search_prompt">Filter files</string>
+    <string name="input_keyboard">Watch Keyboard</string>
+    <string name="input_save">OK</string>
+    <string name="input_cancel">Cancel</string>
+
+    <string name="preview_truncated">Showing first 64 KB</string>
+    <string name="preview_binary_warning">Binary or unreadable file</string>
+    <string name="no_app_to_open">No watch app can open this file</string>
+    <string name="items_count">%1$d items</string>
+    <string name="back_to_parent">.. (Parent)</string>
+    <string name="cancel_picker">Cancel</string>
+</resources>
