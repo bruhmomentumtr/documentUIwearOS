@@ -152,7 +152,7 @@ object MimeTypeMatcher {
 
     /**
      * Checks whether [candidateMime] satisfies any filter in [filters].
-     * Empty [filters] or `*/*` matches everything.
+     * Empty [filters] or wildcard-all matches everything.
      */
     fun matches(candidateMime: String, filters: List<String>): Boolean {
         if (filters.isEmpty()) return true
